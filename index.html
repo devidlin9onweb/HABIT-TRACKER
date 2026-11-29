@@ -2689,6 +2689,13 @@
         console.error('Error loading state', e);
       }
 
+      // Harden against incomplete / older-format data (local or from the cloud)
+      if (!appData || typeof appData !== 'object') appData = {};
+      if (!appData.days || typeof appData.days !== 'object') appData.days = {};
+      if (!appData.meta || typeof appData.meta !== 'object') appData.meta = {};
+      if (!appData.milestones || typeof appData.milestones !== 'object') appData.milestones = {};
+      if (!appData.hiddenSections) appData.hiddenSections = {};
+
       if (!Array.isArray(appData.habits) || !appData.habits.length) {
         appData.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
       }
@@ -3247,6 +3254,7 @@
       return t ? JSON.parse(t) : null;
     }
     function applyRemote(remote) {
+      if (!remote || typeof remote !== 'object') return;
       applyingRemote = true;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));

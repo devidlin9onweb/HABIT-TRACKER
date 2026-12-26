@@ -2680,49 +2680,42 @@
     };
 
     function loadState() {
-      let parsed = null;
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) parsed = JSON.parse(saved);
+        if (saved) {
+          appData = JSON.parse(saved);
+        }
       } catch (e) {
         console.error('Error loading state', e);
       }
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) parsed = {};
-
-      appData = Object.assign({
-        habits: [],
-        days: {},
-        months: null,
-        meta: { focus: '', hours: '', streakGoal: '' },
-        milestones: { w1: false, w2: false, w3: false, w4: false, w5: false },
-        reflection: '',
-        notes: { tables: '', squares: '', cubes: '', fractions: '', reading: '', hons: '', pw: '', chant: '' },
-        hiddenSections: { squares: false, cubes: false, fractions: false, tables: false, tablesCollapsed: false },
-        settings: { showMilestones: true, milestoneText: {}, disciplines: {} }
-      }, parsed);
 
       if (!Array.isArray(appData.habits) || !appData.habits.length) {
         appData.habits = JSON.parse(JSON.stringify(DEFAULT_HABITS));
       }
-      if (!appData.meta || typeof appData.meta !== 'object') appData.meta = { focus: '', hours: '', streakGoal: '' };
-      if (!appData.settings || typeof appData.settings !== 'object') appData.settings = {};
+
+      if (!appData.settings) appData.settings = {};
       if (appData.settings.showMilestones === undefined) appData.settings.showMilestones = true;
       if (!appData.settings.milestoneText) appData.settings.milestoneText = {};
       if (!appData.settings.disciplines) appData.settings.disciplines = {};
-      if (!appData.notes || typeof appData.notes !== 'object') appData.notes = {};
-      if (!appData.hiddenSections || typeof appData.hiddenSections !== 'object') {
+      if (!appData.notes) appData.notes = {};
+
+      if (!appData.hiddenSections) {
         appData.hiddenSections = { squares: false, cubes: false, fractions: false, tables: false, tablesCollapsed: false };
       }
-      if (appData.months && (typeof appData.months !== 'object' || Array.isArray(appData.months))) appData.months = null;
 
       bindMonth();
-      if (!appData.days || typeof appData.days !== 'object') appData.days = {};
 
       for (let i = 1; i <= DAYS_IN_NOV; i++) {
-        if (!appData.days[i] || typeof appData.days[i] !== 'object') {
+        if (!appData.days[i]) {
           appData.days[i] = {
-            table: false, square: false, cube: false, fraction: false,
-            reading: false, hons: false, pw: false, chant: false,
+            table: false,
+            square: false,
+            cube: false,
+            fraction: false,
+            reading: false,
+            hons: false,
+            pw: false,
+            chant: false,
             remarks: ''
           };
         }
@@ -2743,7 +2736,7 @@
       renderTimeline();
       noteKeys().forEach(k => {
         const el = document.getElementById(`note_${k}`);
-        if (el) el.value = appData.notes[k] || '';
+        if (el && appData.notes[k]) el.value = appData.notes[k];
       });
     }
 
@@ -3342,7 +3335,7 @@
           const useCloud = confirm('Cloud data found for this code.\n\nOK = load it here (replaces this device\'s data)\nCancel = keep this device\'s data and overwrite the cloud copy');
           if (useCloud) { applyRemote(remote); setSyncStatus('Synced', 'bg-emerald-400'); return; }
         } else if (confirm('No cloud data for this code yet.\n\nOK = start fresh with the default habit list\nCancel = upload this device\'s data & habits')) {
-          applyRemote({ habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)), months: {}, meta: { focus: '', hours: '', streakGoal: '' }, notes: {}, hiddenSections: {}, settings: { showMilestones: true, milestoneText: {}, disciplines: {} }, updatedAt: Date.now() });
+          applyRemote({ habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)), days: {}, meta: {}, milestones: {}, reflection: '', notes: {}, hiddenSections: {}, updatedAt: Date.now() });
           await cloudPushNow();
           return;
         }
@@ -3366,8 +3359,8 @@
     // ===============================================================
 
     window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(() => cloudInit(), 0);
       loadState();
+      setTimeout(() => cloudInit(), 0);
       initPicker();
       updateMonthLabels();
       renderHead();

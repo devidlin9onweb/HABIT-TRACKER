@@ -288,4 +288,17 @@ body.cfg-open #fabDock { z-index: 70; }
     margin: 1rem auto 0; padding: 0 1.5rem; border: 0;
   }
 }
+/* HIDE_HERO_BLOCK: phones only */
+@media (max-width: 767px) {
+  /* badges and "December 2026 Daily Tracker" */
+  header div:has(> #heroTitle) { display: none !important; }
+
+  /* other pages: remove the empty card too */
+  body:not([data-page="tracker"]) > header:has(#heroTitle) { display: none !important; }
+
+  /* tracker page: tidy the space above the target boxes */
+  body[data-page="tracker"] > header div:has(> div > div > #userFocus) {
+    margin-top: 0 !important; padding-top: 0 !important; border: 0 !important;
+  }
+}
 

@@ -176,6 +176,7 @@
       const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
       set('heroMonthYear', `${mn.toUpperCase()} ${VIEW.y}`);
       set('wkMonthBadge', `${ms} ${VIEW.y}`);
+      set('tableMonthYear', `${mn} ${VIEW.y}`);
       set('scMonthName', mn);
       set('dateBtnLabel', `${ms} ${VIEW.y}`);
       set('statDaysLabel', N);

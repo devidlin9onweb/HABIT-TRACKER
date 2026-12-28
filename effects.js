@@ -378,24 +378,7 @@
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      // ---- 1. Hero heading: staggered word reveal on load ----
-      const heroWords = document.querySelectorAll('#heroTitle .reveal-word');
-      if (heroWords.length) {
-        if (reduce) {
-          gsap.set(heroWords, { y: 0, opacity: 1 });
-        } else {
-          gsap.from(heroWords, {
-            y: '120%',
-            opacity: 0,
-            duration: 1.1,
-            ease: 'power4.out',
-            stagger: 0.12,
-            delay: 0.25
-          });
-        }
-      }
-
-      // ---- 2. Metric cards: staggered entrance ----
+      // ---- 1. Metric cards: staggered entrance ----
       const metricCards = document.querySelectorAll('#metricsGrid .rounded-2xl');
       if (metricCards.length) {
         if (reduce) {
@@ -412,7 +395,7 @@
         }
       }
 
-      // ---- 3. Section headings: fade-up on scroll ----
+      // ---- 2. Section headings: fade-up on scroll ----
       document.querySelectorAll('h2, h3').forEach(h => {
         if (reduce) { gsap.set(h, { opacity: 1, y: 0 }); return; }
         gsap.from(h, {
@@ -424,7 +407,7 @@
         });
       });
 
-      // ---- 4. Discipline cards: staggered grid entrance ----
+      // ---- 3. Discipline cards: staggered grid entrance ----
       const discCards = document.querySelectorAll('#disciplinesGrid .rounded-2xl');
       if (discCards.length) {
         if (reduce) {
@@ -441,7 +424,7 @@
         }
       }
 
-      // ---- 5. Magnetic hover on primary + alt buttons ----
+      // ---- 4. Magnetic hover on primary + alt buttons ----
       document.querySelectorAll('#tabTrackerBtn, #tabBlueprintBtn, #masterToggleBtn, #syncBtn').forEach(el => {
         if (reduce) return;
         const xTo = gsap.quickTo(el, 'x', { duration: 0.4, ease: 'power2.out' });
@@ -456,7 +439,7 @@
         el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
       });
 
-      // ---- 6. Checkbox scale pop on toggle ----
+      // ---- 5. Checkbox scale pop on toggle ----
       document.addEventListener('change', (e) => {
         if (e.target.closest('.habit-check')) {
           const box = e.target.closest('td');
@@ -466,7 +449,7 @@
         }
       });
 
-      // ---- 7. Tab switch: directional slide ----
+      // ---- 6. Tab switch: directional slide ----
       window.addEventListener('tabswitch', (e) => {
         const dir = e.detail.to === 'blueprint' ? 1 : -1;
         const target = document.getElementById('view' + e.detail.to.charAt(0).toUpperCase() + e.detail.to.slice(1));

@@ -259,3 +259,37 @@ body.cfg-open #fabDock { z-index: 70; }
 #fabToggle:hover, #fabDock.open #fabToggle { background: #4f46e5; }
 #fabDot { position: absolute; top: 2px; right: 2px; }
 @media print { #fabDock { display: none !important; } }
+
+/* TOP_NAVBAR: desktop and tablet only, mobile is unchanged */
+@media (min-width: 768px) {
+  body > header:has(#topActions),
+  body > header:has(#topActions) > div { display: contents !important; }
+
+  /* full-width bar stuck to the top */
+  body > header > div > div:has(#topActions) {
+    position: sticky; top: 0; z-index: 40; width: 100%;
+    display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+    padding: .6rem 1.5rem;
+    background: rgba(2, 6, 23, .95);
+    border-bottom: 1px solid #1e293b;
+  }
+
+  /* left side: logo + month name only */
+  body > header div:has(> #heroTitle) > :not(#heroTitle),
+  #heroTitle > span:not(#heroMonthYear) { display: none !important; }
+  #heroTitle { font-size: 1.4rem !important; }
+
+  /* right side: the four buttons in one line */
+  #topActions { flex-wrap: nowrap !important; margin-left: auto; }
+
+  /* target inputs stay below the bar and scroll with the page */
+  body > header:has(#topActions) > div > div:nth-child(2) {
+    position: relative; z-index: 30; width: 100%; max-width: 80rem;
+    margin: 1rem auto 0; padding: 0 1.5rem; border: 0;
+  }
+}
+
+/* keep the tracker's column headings below the bar */
+@media (min-width: 1025px) {
+  #trackerHead th { top: 3.9rem !important; }
+}

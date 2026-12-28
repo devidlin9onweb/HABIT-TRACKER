@@ -289,7 +289,3 @@ body.cfg-open #fabDock { z-index: 70; }
   }
 }
 
-/* keep the tracker's column headings below the bar */
-@media (min-width: 1025px) {
-  #trackerHead th { top: 3.9rem !important; }
-}

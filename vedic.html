@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Vedic Maths Tricks</title>
+  <link rel="icon" href="logo.jpg">
+  <link rel="apple-touch-icon" href="logo.jpg">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'sans-serif'],
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              table: '#8b5cf6',   // vibrant purple
+              square: '#0ea5e9',  // sky blue
+              cube: '#06b6d4',    // cyan/teal
+              fraction: '#10b981',// emerald
+              reading: '#f59e0b', // amber
+              hons: '#f43f5e',    // rose
+              pw: '#6366f1',      // indigo
+              chant: '#d946ef',   // fuchsia
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="common.css">
+<style>
+:root{--a:#fda4af;--b:#7dd3fc;--c:#6ee7b7;--d:#fcd34d}
+#tricks h2{font:900 1.5rem "Space Grotesk",sans-serif;margin:8px 0 12px;color:#a5b4fc}#tricks h3{font:800 .9rem Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--b);margin-bottom:6px}
+#tricks p{font-size:.8rem;color:#94a3b8}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1.25rem;align-items:start}
+.q{font:700 1.2rem "Space Grotesk",sans-serif;margin-top:10px}.f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0;font-size:.85rem}.f i{font-style:normal;color:#64748b}
+.p{display:flex;flex-direction:column;text-align:center;border:2px dashed;border-radius:12px 4px 14px 6px;padding:2px 10px}.p small{color:#94a3b8}
+.c0{color:var(--a)}.c1{color:var(--b)}.c2{color:var(--c)}.c3{color:var(--d)}
+.r{font-weight:800;font-size:1.2rem;border:3px solid var(--c);border-radius:50%;padding:2px 16px;color:var(--c)}
+#tricks table{margin:8px 0;text-align:center;font-size:.8rem}#tricks td,#tricks th{padding:2px 8px;border:1px solid #334155}.s td{font-weight:800;border-top:3px solid #e2e8f0!important}
+#tricks svg{width:100%;max-width:320px}svg text{fill:currentColor;font-size:14px}.t text{font-size:30px}svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}svg .a{color:var(--a)}svg .b{color:var(--b)}svg .c{color:var(--c)}
+#tricks em{font-size:.8rem;color:#94a3b8}
+@media (min-width:768px){html{scroll-padding-top:4.5rem}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-black text-slate-100 antialiased min-h-screen relative">
+<a id="mobileBrand" href="hero.html" class="no-print"><img src="logo.jpg" alt=""><span>Habit Tracker</span></a>
+<canvas id="c" class="fixed inset-0 w-full h-full z-0 pointer-events-none"></canvas>
+<header class="relative z-30 px-3 sm:px-6 pt-4">
+  <div class="max-w-7xl mx-auto p-5 acrylic rounded-2xl">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black font-display text-sky-300 flex items-center gap-2">
+          <img src="logo.jpg" alt="Logo" class="h-9 w-9 rounded-xl object-contain">
+          Vedic Maths Tricks
+        </h1>
+      </div>
+      <div id="topActions" class="flex items-center gap-2.5 no-print">
+        <a href="index.html" class="hidden md:inline-block px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white border border-slate-700">📊 Daily Habit Grid</a>
+        <a href="arsenal.html" class="hidden md:inline-block px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white border border-slate-700">⚡ Speed Arsenal</a>
+        <a href="practice.html" class="hidden md:inline-block px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white border border-slate-700">🧪 Practice Lab</a>
+        <a href="vedic.html" class="hidden md:inline-block px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-600 to-sky-500 text-white">🧮 Vedic Math</a>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="tricks" class="relative z-30 max-w-7xl mx-auto px-3 sm:px-6 py-6 space-y-6"><nav class="flex flex-wrap gap-2"><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#add">Add and subtract</a><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#mul">Multiply</a><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#div">Divide</a><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#sq">Squares</a><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#cu">Cubes</a><a class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700" href="#rt">Roots</a></nav><section id="add"><h2>Add and subtract</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>Split addition</h3><p>Add the tens, add the units, then join them.</p><div class=ex><div class="q">83 + 18</div><div class="f"><span class="p c0"><b>80 + 10 = 90</b></span><i>➜</i><span class="p c1"><b>3 + 8 = 11</b></span><i>➜</i><span class="r">101</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>AB + BA</h3><p>Add the two digits, then × 11.</p><div class=ex><div class="q">83 + 38</div><div class="f"><span class="p c0"><b>8 + 3 = 11</b></span><i>➜</i><span class="p c1"><b>11 × 11</b></span><i>➜</i><span class="r">121</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>AB − BA</h3><p>Subtract the two digits, then × 9.</p><div class=ex><div class="q">93 − 39</div><div class="f"><span class="p c0"><b>9 − 3 = 6</b></span><i>➜</i><span class="p c1"><b>6 × 9</b></span><i>➜</i><span class="r">54</span></div></div></article></div></section><section id="mul"><h2>Multiply</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>Same tens, units make 10</h3><p>Tens × next number, then units × units (2 digits).</p><div class=ex><div class="q">62 × 68</div><div class="f"><span class="p c0"><b>42</b><small>6 × 7</small></span><i>|</i><span class="p c1"><b>16</b><small>2 × 8</small></span><i>➜</i><span class="r">4216</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Same units, tens make 10</h3><p>Tens × tens + unit, then unit² (2 digits).</p><div class=ex><div class="q">49 × 69</div><div class="f"><span class="p c0"><b>33</b><small>4×6 + 9</small></span><i>|</i><span class="p c1"><b>81</b><small>9 × 9</small></span><i>➜</i><span class="r">3381</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Both end in 1</h3><p>Tens product, tens sum, then 1. Carry if a box has 2 digits.</p><div class=ex><div class="q">21 × 31</div><div class="f"><span class="p c0"><b>6</b><small>2 × 3</small></span><i>|</i><span class="p c1"><b>5</b><small>2 + 3</small></span><i>|</i><span class="p c2"><b>1</b><small>always</small></span><i>➜</i><span class="r">651</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Criss-cross (any 2 × 2 digits)</h3><p>Go right to left and carry.</p><div class=ex><div class="q">23 × 41</div><svg viewBox="0 0 300 120" role="img" aria-label="Criss-cross: down right, both diagonals, down left"><g class="t"><text x="60" y="35">2</text><text x="120" y="35">3</text><text x="60" y="108">4</text><text x="120" y="108">1</text><text x="35" y="108">×</text></g><path class="a" d="M126 45q5 20 0 38"/><path class="b" d="M70 43L116 85M116 43L70 85"/><path class="c" d="M66 45q-6 20 0 38"/><g class="n"><text x="165" y="30" class="a">① 3×1 = 3</text><text x="165" y="66" class="b">② 2×1+3×4 = 14</text><text x="165" y="102" class="c">③ 2×4 = 8</text></g></svg><div class="f"><span class="p c0"><b>write 3</b></span><i>➜</i><span class="p c1"><b>14: write 4, carry 1</b></span><i>➜</i><span class="p c2"><b>8 + 1 = 9</b></span><i>➜</i><span class="r">943</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>n × (n+1)</h3><p>Square the smaller number and add it.</p><div class=ex><div class="q">12 × 13</div><div class="f"><span class="p c0"><b>12² = 144</b></span><i>➜</i><span class="p c1"><b>+ 12</b></span><i>➜</i><span class="r">156</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Two apart (odd or even pairs)</h3><p>Square the middle number, subtract 1.</p><div class=ex><div class="q">37 × 39</div><div class="f"><span class="p c0"><b>middle = 38</b></span><i>➜</i><span class="p c1"><b>38² − 1</b></span><i>➜</i><span class="r">1443</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>× 11</h3><p>Keep the end digits. Put neighbour sums between them.</p><div class=ex><div class="q">38 × 11</div><div class="f"><span class="p c0"><b>3</b><small>first</small></span><i>|</i><span class="p c1"><b>11</b><small>3 + 8</small></span><i>|</i><span class="p c2"><b>8</b><small>last</small></span><i>➜</i><span class="r">418</span></div><em>The 1 from 11 carries to the 3.</em></div></article><article class="acrylic rounded-2xl p-5"><h3>× 99, 999…</h3><p>Number − 1, then 9s minus that. Use at least as many 9s as the number has digits.</p><div class=ex><div class="q">24 × 99</div><div class="f"><span class="p c0"><b>23</b><small>24 − 1</small></span><i>|</i><span class="p c1"><b>76</b><small>99 − 23</small></span><i>➜</i><span class="r">2376</span></div></div><div class=ex><div class="q">231 × 999</div><div class="f"><span class="p c0"><b>230</b><small>231 − 1</small></span><i>|</i><span class="p c1"><b>769</b><small>999 − 230</small></span><i>➜</i><span class="r">230769</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>× 5, 25, 125, 625</h3><p>Swap for a power of 10 and divide.</p><div class=ex><div class="q">48 × 5</div><div class="f"><span class="p c0"><b>48 ÷ 2</b></span><i>➜</i><span class="p c1"><b>× 10</b></span><i>➜</i><span class="r">240</span></div><div class="q">48 × 25</div><div class="f"><span class="p c0"><b>48 ÷ 4</b></span><i>➜</i><span class="p c1"><b>× 100</b></span><i>➜</i><span class="r">1200</span></div><div class="q">48 × 125</div><div class="f"><span class="p c0"><b>48 ÷ 8</b></span><i>➜</i><span class="p c1"><b>× 1000</b></span><i>➜</i><span class="r">6000</span></div><div class="q">48 × 625</div><div class="f"><span class="p c0"><b>48 ÷ 16</b></span><i>➜</i><span class="p c1"><b>× 10000</b></span><i>➜</i><span class="r">30000</span></div></div></article></div></section><section id="div"><h2>Divide</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>÷ 5</h3><p>Double it, then move the decimal one place.</p><div class=ex><div class="q">37 ÷ 5</div><div class="f"><span class="p c0"><b>37 × 2 = 74</b></span><i>➜</i><span class="p c1"><b>74 ÷ 10</b></span><i>➜</i><span class="r">7.4</span></div></div></article></div></section><section id="sq"><h2>Squares</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>Ends in 5</h3><p>Front part × next number, then write 25.</p><div class=ex><div class="q">35²</div><div class="f"><span class="p c0"><b>12</b><small>3 × 4</small></span><i>|</i><span class="p c1"><b>25</b><small>always</small></span><i>➜</i><span class="r">1225</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Near 50 (40 to 65)</h3><p>25 ± difference, then difference² (2 digits). Carry any extra hundreds.</p><div class=ex><div class="q">57²  (7 above 50)</div><div class="f"><span class="p c0"><b>32</b><small>25 + 7</small></span><i>|</i><span class="p c1"><b>49</b><small>7²</small></span><i>➜</i><span class="r">3249</span></div></div><div class=ex><div class="q">42²  (8 below 50)</div><div class="f"><span class="p c0"><b>17</b><small>25 − 8</small></span><i>|</i><span class="p c1"><b>64</b><small>8²</small></span><i>➜</i><span class="r">1764</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Near 100</h3><p>Number ± difference, then difference² (2 digits). Carry any extra.</p><div class=ex><div class="q">108²</div><div class="f"><span class="p c0"><b>116</b><small>108 + 8</small></span><i>|</i><span class="p c1"><b>64</b><small>8²</small></span><i>➜</i><span class="r">11664</span></div></div><div class=ex><div class="q">93²</div><div class="f"><span class="p c0"><b>86</b><small>93 − 7</small></span><i>|</i><span class="p c1"><b>49</b><small>7²</small></span><i>➜</i><span class="r">8649</span></div></div></article></div></section><section id="cu"><h2>Cubes</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>2-digit cube</h3><p>Write a³, a²b, ab², b³. Double the middle two and add. Then carry right to left.</p><div class=ex><div class="q">32³  (a = 3, b = 2)</div><table><tr><td>27<td>18<td>12<td>8<tr><td><td>+36<td>+24<td><tr class=s><td>27<td>54<td>36<td>8</table><div class="f"><span class="p c0"><b>8</b></span><i>➜</i><span class="p c1"><b>6, carry 3</b></span><i>➜</i><span class="p c2"><b>7, carry 5</b></span><i>➜</i><span class="r">32768</span></div></div></article></div></section><section id="rt"><h2>Roots</h2><div class="g"><article class="acrylic rounded-2xl p-5"><h3>Perfect square root</h3><p>The last digit gives two choices. Compare the front with n × (n+1): smaller means take the smaller digit, otherwise the bigger.</p><div class=ex><table><tr><th>ends in<td>0<td>1<td>4<td>5<td>6<td>9<tr><th>root ends<td>0<td>1/9<td>2/8<td>5<td>4/6<td>3/7</table></div><div class=ex><div class="q">√2209</div><div class="f"><span class="p c0"><b>4</b><small>4² ≤ 22</small></span><i>|</i><span class="p c1"><b>3 or 7</b><small>ends in 9</small></span></div><div class="f"><span class="p c0"><b>4 × 5 = 20</b></span><i>➜</i><span class="p c1"><b>22 > 20, take 7</b></span><i>➜</i><span class="r">47</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Not a perfect square (approximate)</h3><p>√(x ± y) ≈ √x ± y ÷ (2√x)</p><div class=ex><div class="q">√89 = √(81 + 8)</div><div class="f"><span class="p c0"><b>9</b></span><i>➜</i><span class="p c1"><b>+ 8⁄18</b></span><i>➜</i><span class="r">≈ 9.44</span></div></div><div class=ex><div class="q">√132 = √(121 + 11)</div><div class="f"><span class="p c0"><b>11</b></span><i>➜</i><span class="p c1"><b>+ 11⁄22</b></span><i>➜</i><span class="r">≈ 11.5</span></div></div></article><article class="acrylic rounded-2xl p-5"><h3>Perfect cube root (up to 2-digit answers)</h3><p>Split off the last 3 digits. 2↔8 and 3↔7 swap; other endings stay.</p><div class=ex><div class="q">∛42875</div><div class="f"><span class="p c0"><b>3</b><small>3³ = 27 ≤ 42</small></span><i>|</i><span class="p c1"><b>5</b><small>875 ends in 5</small></span><i>➜</i><span class="r">35</span></div></div></article></div></section><p>Notes from Sumit Jaiswal Sir’s lectures (Banking Wallah).</p></main>
+<nav id="mobileNav" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 bg-[#0b1220]/95 border-t border-slate-800" style="padding-bottom: env(safe-area-inset-bottom, 0px)"><a class="mnav-btn flex flex-col items-center justify-center text-[11px] font-bold text-slate-400" href="index.html"><span class="text-lg">📊</span>Tracker</a><a class="mnav-btn flex flex-col items-center justify-center text-[11px] font-bold text-slate-400" href="arsenal.html"><span class="text-lg">⚡</span>Arsenal</a><a class="mnav-btn flex flex-col items-center justify-center text-[11px] font-bold text-slate-400" href="practice.html"><span class="text-lg">🧪</span>Practice</a><a class="mnav-btn flex flex-col items-center justify-center text-[11px] font-bold text-sky-300" href="vedic.html"><span class="text-lg">🧮</span>Vedic</a></nav>
+<script src="effects.js"></script>
+</body></html>

@@ -460,4 +460,15 @@
         );
       });
     })();
+    // Clicking the logo or title opens the hero page
+    (() => {
+     const title = document.getElementById('heroTitle');
+     if (!title) return;
+     title.style.cursor = 'pointer';
+     title.setAttribute('role', 'link');
+     title.tabIndex = 0;
+     const open = () => location.href = 'hero.html';
+     title.addEventListener('click', open);
+     title.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    })();
   

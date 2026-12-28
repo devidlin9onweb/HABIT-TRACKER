@@ -1,0 +1,261 @@
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: #0f172a !important;
+        color: #f8fafc !important;
+        font-size: 8pt !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-page-break {
+        page-break-before: always;
+      }
+      .tracker-table-wrap {
+        overflow: visible !important;
+      }
+      .tracker-scroll { max-height: none !important; overflow: visible !important; }
+      table {
+        font-size: 7pt !important;
+      }
+      th, td {
+        padding: 2px 3px !important;
+      }
+    }
+
+    /* Interactive Checkbox Ripple & Transition */
+    .habit-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border: 2px solid;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .habit-check:hover {
+      transform: scale(1.12);
+    }
+    .habit-check:checked {
+      background-position: center;
+      background-repeat: no-repeat;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+
+    .habit-check { border-color: var(--c); background-color: color-mix(in srgb, var(--c) 14%, transparent); }
+    .habit-check:checked { background-color: var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent); }
+
+    /* ===== Mobile optimisations ===== */
+    button, input, select, label { touch-action: manipulation; }
+    #toast { pointer-events: none; }   /* toast is display-only; never block taps */
+    html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+    @media (max-width: 767px) {
+      body { padding-bottom: calc(3.6rem + env(safe-area-inset-bottom, 0px)); }
+      /* top view-tabs are replaced by the bottom bar */
+      #tabTrackerBtn, #tabBlueprintBtn, #tabPracticeBtn { display: none !important; }
+      /* iOS Safari zooms into fields under 16px: enlarge only the field being edited (iOS only) */
+      @supports (-webkit-touch-callout: none) {
+        input:not([type=checkbox]):not([type=radio]):not([type=color]):focus, select:focus, textarea:focus { font-size: 16px !important; }
+      }
+      .habit-check { width: 22px; height: 22px; }
+      /* tracker table: narrower sticky date + remarks columns, dynamic-viewport scroll box */
+      th.sticky-date, td.sticky-date { width: 3.6rem !important; min-width: 3.6rem !important; padding-left: .3rem !important; padding-right: .3rem !important; }
+      #trackerHead th:last-child { min-width: 110px !important; }
+      .tracker-scroll { max-height: 80vh !important; max-height: 80dvh !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+      /* cheaper glass: blur is costly on phones */
+      .acrylic, .acrylic-light, .acrylic-input { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .acrylic, .acrylic-light { background: rgba(15, 23, 42, .92) !important; }
+      /* floating widgets sit above the tab bar */
+      #syncBtn { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)) !important; }
+      #toast { bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+      .mnav-btn { min-height: 2.6rem; }
+    }
+    @media print { #mobileNav { display: none !important; } }
+
+    /* ===== Practice checkboxes (habit style, compact) ===== */
+    .habit-check.pchk { width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0; }
+
+    /* ===== Mobile text sizes ===== */
+    @media (max-width: 767px) {
+      .tracker-scroll table { font-size: 12px !important; }
+      #cfgPanel > div { max-width: calc(100vw - 1.5rem); white-space: normal; }
+      #cfgPanel .flex.items-center { flex-wrap: wrap; }
+    }
+
+    /* CONFIG_MOBILE_SHEET */
+    #cfgBackdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, .65); z-index: 65; display: none; }
+    @media (max-width: 767px) {
+      #cfgCtl { width: 100%; }
+      #cfgBtn { min-height: 2.4rem; font-size: 12px !important; }
+      body.cfg-open header { z-index: 70 !important; }
+      /* dropdown becomes a bottom sheet */
+      #cfgPanel { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important; padding: 0 !important; }
+      #cfgPanel > div { max-width: 100% !important; width: 100%; border-radius: 1.25rem 1.25rem 0 0 !important; border-bottom-width: 0 !important;
+        max-height: 82vh; max-height: 82dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        padding: .75rem .75rem calc(.75rem + env(safe-area-inset-bottom, 0px)) !important; gap: .5rem !important; }
+      #cfgPanel > div button, #cfgPanel > div select, #cfgPanel > div input:not([type=checkbox]) { min-height: 2.25rem; }
+      #cfgPanel #msToggle { width: 1.1rem; height: 1.1rem; }
+      #cfgPanel .cfg-month { display: grid !important; grid-template-columns: 2.5rem 1fr 4.5rem 2.5rem; gap: .35rem !important; }
+      #cfgPanel .cfg-month > button:last-child { grid-column: 1 / -1; }
+      /* editor pop-ups: leave room for the on-screen keyboard */
+      #habitModal > div, #msModal > div, #discModal > div { max-height: 88vh !important; max-height: 88dvh !important; }
+    }
+
+    /* COMPACT_MOBILE */
+    @media (max-width: 767px) {
+      #trackerTableBody td { padding-top: .3rem !important; padding-bottom: .3rem !important; }
+      #trackerHead th { padding-top: .4rem !important; padding-bottom: .4rem !important; }
+      #syncBtn { padding: .3rem .6rem !important; font-size: 11px !important; }
+    }
+
+    /* MOBILE_NAV_CONFIG */
+    @media (max-width: 767px) {
+      html { font-size: 14px; }                              /* everything rem-based is ~12% smaller */
+      #topActions, #cfgCtl { display: contents !important; } /* no empty gap in the header */
+      #cfgBtn { display: none !important; }                  /* Config now lives in the bottom bar */
+      .mnav-btn { min-height: 44px; }
+      .text-xs { font-size: 11.5px !important; line-height: 1.35 !important; }
+      header { padding-top: .5rem !important; }
+      header > div { padding-top: .6rem !important; padding-bottom: .6rem !important; }
+      #heroTitle { font-size: 1.05rem !important; gap: .4rem !important; }
+      #heroTitle img { height: 1.75rem !important; width: 1.75rem !important; }
+    }
+
+    /* Sticky first date column on small devices */
+    .sticky-date {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+
+    /* Keep check table header sticky until the table scrolls out of view */
+    .tracker-table-wrap {
+      overflow-x: clip;
+    }
+    @media (max-width: 1024px) {
+      .tracker-table-wrap {
+        overflow-x: auto;
+        max-height: 82vh;
+      }
+    }
+    #trackerHead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: #090d16;
+      box-shadow: inset 0 -1px 0 #1e293b;
+    }
+    #trackerHead th.sticky-date {
+      z-index: 30;
+    }
+
+    /* Flashcard Hide/Blur mode */
+    .answer-hidden {
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.2s ease;
+      cursor: pointer;
+    }
+    .answer-hidden:hover {
+      filter: blur(0px);
+    }
+
+    /* Visible focus rings — WCAG 2.2 focus-appearance (2–4px, 3:1 state contrast) */
+    input:focus-visible, textarea:focus-visible, select:focus-visible,
+    button:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(99, 102, 241, 0.85);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    /* GSAP reveal words: must be block-level so translate-y works */
+    .reveal-word {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    /* Gentle floating logo */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float { animation: none; }
+    }
+
+    /* Acrylic / Glassmorphism Theme (merged from practice.html) */
+    .acrylic {
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .acrylic-light {
+      background: rgba(24, 32, 48, 0.45);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .acrylic-input {
+      background: rgba(2, 6, 23, 0.5);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .acrylic-input:focus {
+      border-color: rgba(129, 140, 248, 0.6);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    select option { background: #0f172a; color: #f8fafc; }
+    input[type="checkbox"], input[type="radio"] { accent-color: #10b981; }
+
+/* FAB_DOCK: Config button beside the Sync button */
+#fabDock { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; display: flex; align-items: stretch; gap: .5rem; }
+#fabDock #syncBtn { position: static !important; }
+#fabDock #cfgCtl { display: block !important; width: auto; }
+#fabDock #cfgBtn { display: block !important; height: 100%; min-height: 0; padding: .5rem .75rem; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+body.cfg-open #fabDock { z-index: 70; }
+@media (min-width: 768px) {
+  #fabDock #cfgPanel { top: auto; bottom: 100%; left: auto; right: 0; padding: 0 0 .25rem; }
+}
+@media (max-width: 767px) {
+  #fabDock { bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); }
+  #toast { bottom: calc(7.5rem + env(safe-area-inset-bottom, 0px)) !important; }
+}
+
+/* FAB_COLLAPSE */
+#fabDock { flex-direction: column; align-items: flex-end; }
+#fabDock:not(.open) #cfgCtl, #fabDock:not(.open) #syncBtn { display: none !important; }
+#fabToggle { position: relative; width: 3rem; height: 3rem; border-radius: 9999px; font-size: 1.35rem;
+  background: #1e293b; border: 1px solid #475569; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+#fabToggle:hover, #fabDock.open #fabToggle { background: #4f46e5; }
+#fabDot { position: absolute; top: 2px; right: 2px; }
+@media print { #fabDock { display: none !important; } }

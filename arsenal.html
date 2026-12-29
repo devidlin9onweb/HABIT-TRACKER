@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>November 2026 Daily Task & Habit Tracker</title>
-  <link rel="icon" href="logo.jpg">
-  <link rel="apple-touch-icon" href="logo.jpg">
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="apple-touch-icon" href="assets/logo.jpg">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Canvas Confetti -->
@@ -21,37 +21,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', 'sans-serif'],
-            display: ['"Space Grotesk"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              table: '#8b5cf6',   // vibrant purple
-              square: '#0ea5e9',  // sky blue
-              cube: '#06b6d4',    // cyan/teal
-              fraction: '#10b981',// emerald
-              reading: '#f59e0b', // amber
-              hons: '#f43f5e',    // rose
-              pw: '#6366f1',      // indigo
-              chant: '#d946ef',   // fuchsia
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <script src="js/pages/arsenal-1.js"></script>
 
-  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="css/common.css">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800&display=swap" rel="stylesheet">
 </head>
 <body data-page="blueprint" class="bg-black text-slate-100 antialiased min-h-screen relative">
-<a id="mobileBrand" href="hero.html" class="no-print"><img src="logo.jpg" alt=""><span>Habit Tracker</span></a>
+<a id="mobileBrand" href="hero.html" class="no-print"><img src="assets/logo.jpg" alt=""><span>Habit Tracker</span></a>
 
     <!-- Strata WebGL Background -->
     <canvas id="c" class="fixed inset-0 w-full h-full z-0 pointer-events-none"></canvas>
@@ -72,7 +48,7 @@
             </span>
           </div>
           <h1 id="heroTitle" class="text-2xl sm:text-3xl font-black tracking-tight font-display bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent flex items-center gap-2">
-            <img src="logo.jpg" alt="Logo" class="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-contain animate-float">
+            <img src="assets/logo.jpg" alt="Logo" class="h-9 w-9 sm:h-11 sm:w-11 rounded-xl object-contain animate-float">
             <span id="heroMonthYear" class="reveal-word inline-block">NOVEMBER 2026</span> <span class="reveal-word inline-block bg-gradient-to-r from-sky-400 via-indigo-400 to-fuchsia-400 bg-clip-text text-transparent">DAILY TRACKER</span>
           </h1>
           
@@ -80,22 +56,13 @@
 
         <!-- Navigation Tabs / Quick Action Buttons -->
         <div id="topActions" class="flex flex-wrap items-center gap-2.5 no-print">
-          <button id="tabTrackerBtn" onclick="switchView('tracker')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 text-white shadow-indigo-500/30">
-            📊 Daily Habit Grid
-          </button>
-          <button id="tabBlueprintBtn" onclick="switchView('blueprint')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700">
-            ⚡ Speed Arsenal
-          </button>
-          <button id="tabPracticeBtn" onclick="switchView('practice')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700">
-          🧪 Practice Lab
-          </button>
-    <a href="vedic.html" class="hidden md:inline-block px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700">🧮 Vedic Math</a>
+          <script src="js/nav.js" data-nav="top"></script>
           <div id="cfgCtl" class="relative no-print">
             <button id="cfgBtn" type="button" aria-haspopup="true" class="w-full px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1e293b] text-slate-300 hover:text-white hover:bg-slate-700 transition-all border border-slate-700">⚙️ Config</button>
             <div id="cfgPanel" class="hidden absolute left-0 md:left-auto md:right-0 top-full z-50 pt-1">
               <div class="flex flex-col gap-2 p-2 rounded-xl bg-[#0f172a] border border-indigo-500/60 shadow-2xl whitespace-nowrap">
                 <div class="md:hidden flex items-center justify-between px-1 pb-1">
-                  <span class="text-sm font-black text-white">⚙️ Config</span>
+                  <span class="text-sm font-black text-white">👤 Profile</span>
                   <button type="button" onclick="dateCtl(false)" aria-label="Close" class="px-3 py-1.5 rounded-lg text-sm font-bold bg-[#1e293b] text-slate-300">✕ Close</button>
                 </div>
                 <button type="button" onclick="openHabitEditor(); dateCtl(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1e293b] text-slate-200 hover:text-white hover:bg-slate-700 text-left">✏️ Edit Habits</button>
@@ -339,16 +306,10 @@
 
 
   <!-- Flow Canvas Background -->
-  <script src="effects.js"></script>
+  <script src="js/effects.js"></script>
 
   <!-- Mobile bottom tab bar -->
-  <nav id="mobileNav" class="no-print md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-[#0b1220]/95 border-t border-slate-800" style="padding-bottom: env(safe-area-inset-bottom, 0px)">
-    <button type="button" data-view="tracker" onclick="switchView('tracker')" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-sky-300 text-[11px] font-bold"><span class="text-lg leading-none">📊</span>Grid</button>
-    <button type="button" data-view="blueprint" onclick="switchView('blueprint')" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-bold"><span class="text-lg leading-none">⚡</span>Arsenal</button>
-    <button type="button" data-view="practice" onclick="switchView('practice')" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-bold"><span class="text-lg leading-none">🧪</span>Practice</button>
-    <a href="vedic.html" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-bold"><span class="text-lg leading-none">🧮</span>Vedic Math</a>
-    <button type="button" id="mnavCfg" onclick="dateCtl(document.getElementById('cfgPanel').classList.contains('hidden'))" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 text-[11px] font-bold"><span class="text-lg leading-none">⚙️</span>Config</button>
-  </nav>
+  <script src="js/nav.js" data-nav="mobile"></script>
 
   <!-- Notification Toast Box -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 bg-[#090d16] text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-bold transition-all transform translate-y-20 opacity-0 flex items-center gap-2 border border-slate-700">
@@ -357,50 +318,19 @@
   </div>
 
   <!-- Application Logic -->
-  <script src="app.js"></script>
+  <script src="js/app/01-calendar.js"></script>
+<script src="js/app/02-milestones.js"></script>
+<script src="js/app/03-settings-panel.js"></script>
+<script src="js/app/04-disciplines.js"></script>
+<script src="js/app/05-habits.js"></script>
+<script src="js/app/06-storage.js"></script>
+<script src="js/app/07-tracker-table.js"></script>
+<script src="js/app/08-arsenal.js"></script>
+<script src="js/app/09-stats-and-actions.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app/11-startup.js"></script>
   <!-- Powers and primes -->
-  <script>
-    (function () {
-      const val = (v, color) => `<span class="pp-val inline-block cursor-pointer font-bold ${color}">${v}</span>`;
-      const bases = [2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-      let html = '<thead><tr class="text-slate-400 border-b border-slate-700"><th class="sticky left-0 bg-[#111827] p-2 text-left">Power</th>' +
-        bases.map(b => `<th class="p-2">Base ${b}</th>`).join('') + '</tr></thead><tbody>';
-      for (let p = 1; p <= 10; p++) {
-        html += `<tr class="border-b border-slate-800"><th class="sticky left-0 bg-[#111827] p-2 text-left text-slate-400">n<sup>${p}</sup></th>` +
-          bases.map(b => `<td class="p-2">${val((b ** p).toLocaleString('en-US'), 'text-amber-300')}</td>`).join('') + '</tr>';
-      }
-      document.getElementById('powersGrid').innerHTML = html + '</tbody>';
-
-      const primes = [];
-      for (let n = 2; n <= 200; n++) if (!primes.some(p => n % p === 0)) primes.push(n);
-      document.getElementById('primesGrid').innerHTML = [1, 51, 101, 151].map(start => {
-        const group = primes.filter(n => n >= start && n < start + 50);
-        return `<div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3">
-          <div class="mb-2 text-[11px] font-bold text-slate-400">${start} to ${start + 49} (${group.length} primes)</div>
-          <div class="flex flex-wrap gap-2 text-xs font-mono">${group.map(n => `<span class="rounded-lg bg-slate-800 px-2 py-1">${val(n, 'text-rose-300')}</span>`).join('')}</div>
-        </div>`;
-      }).join('');
-
-      const buttons = document.querySelectorAll('[data-hide]');
-      function setHidden(btn, hide) {
-        document.querySelectorAll(`#${btn.dataset.hide} .pp-val`).forEach(el => el.classList.toggle('answer-hidden', hide));
-        btn.dataset.hidden = hide ? '1' : '';
-        btn.textContent = hide ? 'Show Answers' : 'Hide Answers';
-      }
-      buttons.forEach(btn => btn.addEventListener('click', () => setHidden(btn, !btn.dataset.hidden)));
-      ['powersGrid', 'primesGrid'].forEach(id => document.getElementById(id).addEventListener('click', e => {
-        const el = e.target.closest('.pp-val');
-        if (el) el.classList.toggle('answer-hidden');
-      }));
-
-      // Follow the existing "Toggle All Answers" button
-      document.getElementById('masterToggleBtn').addEventListener('click', () =>
-        buttons.forEach(btn => setHidden(btn, appData.hiddenSections.squares)));
-    })();
-  </script>
-  <button id="syncBtn" onclick="setupSync()" class="no-print hidden fixed bottom-4 right-4 z-40 flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 shadow-lg">
-    <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-slate-500"></span>☁ <span id="syncStatus">Sync</span>
-  </button>
+  <script src="js/pages/arsenal-2.js"></script>
 </body>
 </html>

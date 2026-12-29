@@ -204,6 +204,7 @@ html {
   /* dropdown becomes a bottom sheet */
   #cfgPanel {
     position: fixed !important;
+    z-index: 75 !important;
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;

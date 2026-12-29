@@ -635,8 +635,11 @@ let DAYS_IN_NOV = 30;
             <span class="text-[10px] px-1.5 py-0.2 rounded font-bold ${isWeekend ? 'bg-sky-950 text-sky-300 border border-sky-800' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${dayName}</span>
           </div>
         `;
+        const now = new Date();
+        if (VIEW.y === now.getFullYear() && VIEW.m === now.getMonth() && day === now.getDate()) {
+          tdDate.firstElementChild.insertAdjacentHTML('beforeend', '<span aria-hidden="true" style="width:7px;height:7px;flex:none;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e"></span>');
+        }
         tr.appendChild(tdDate);
-
         // 8 Habit Checkboxes
         activeHabits().forEach(h => { const key = h.id;
           const td = document.createElement('td');

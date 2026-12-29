@@ -1,5 +1,4 @@
 let DAYS_IN_NOV = 30;
-    const DISCIPLINE_KEYS = ['table', 'square', 'cube', 'fraction', 'reading', 'hons', 'pw', 'chant'];
     const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     function getDayOfWeek(dayNum) {
@@ -7,7 +6,6 @@ let DAYS_IN_NOV = 30;
     }
 
     const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const VIEW_KEY = 'tracker_view_v1';
     let VIEW = { y: new Date().getFullYear(), m: new Date().getMonth() };
     function monthKey() { return VIEW.y + '-' + String(VIEW.m + 1).padStart(2, '0'); }
 
@@ -38,7 +36,6 @@ let DAYS_IN_NOV = 30;
 
     function setView(y, m) {
       VIEW = { y: Math.min(2200, Math.max(1900, y)), m: Math.min(11, Math.max(0, m)) };
-      try { localStorage.setItem(VIEW_KEY, JSON.stringify(VIEW)); } catch (e) {}
       loadState();
       updateMonthLabels();
       renderHead();
@@ -966,57 +963,8 @@ let DAYS_IN_NOV = 30;
       saveState();
     }
 
-    function markTodayAll() {
-      const now = new Date();
-      let targetDay = 1;
-      if (now.getFullYear() === VIEW.y && now.getMonth() === VIEW.m) {
-        targetDay = Math.min(Math.max(now.getDate(), 1), 30);
-      }
-      
-      activeHabits().map(h => h.id).forEach(k => {
-        appData.days[targetDay][k] = true;
-      });
-      
-      renderTable();
-      saveState();
-      triggerConfetti();
-      showToast(`Marked all tasks complete for ${MONTH_NAMES[VIEW.m]} ${targetDay}! 🎉`, '🚀');
-    }
 
-    function resetAllData() {
-      const msg = document.createElement('div');
-      msg.className = 'fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4';
-      msg.id = 'resetModal';
-      msg.innerHTML = `
-        <div class="bg-[#111827] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-800 text-center space-y-4">
-          <div class="w-12 h-12 rounded-full bg-rose-950/80 border border-rose-800 text-rose-400 flex items-center justify-center mx-auto text-xl font-bold">⚠️</div>
-          <h3 class="text-base font-bold text-white">Reset This Month&#39;s Data?</h3>
-          <p class="text-xs text-slate-400">This will clear all checkboxes, remarks, and the reflection for the month you are viewing. This action cannot be undone.</p>
-          <div class="flex gap-2">
-            <button onclick="document.getElementById('resetModal').remove()" class="flex-1 px-4 py-2 text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition border border-slate-700">Cancel</button>
-            <button onclick="executeReset()" class="flex-1 px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white rounded-xl transition shadow-lg shadow-rose-600/30">Yes, Clear All</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(msg);
-    }
 
-    function executeReset() {
-      const modal = document.getElementById('resetModal');
-      if (modal) modal.remove();
-      
-      for (let i = 1; i <= DAYS_IN_NOV; i++) {
-        appData.days[i] = {
-          table: false, square: false, cube: false, fraction: false,
-          remarks: ''
-        };
-      }
-      appData.months[monthKey()].reflection = '';
-      document.getElementById('monthlyReflection').value = '';
-      renderTable();
-      saveState();
-      showToast('All progress reset to clean slate.', '🧹');
-    }
 
     const PAGES = { tracker: 'index.html', blueprint: 'arsenal.html', practice: 'practice.html' };
     function switchView(v) {

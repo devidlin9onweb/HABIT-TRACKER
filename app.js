@@ -261,34 +261,13 @@ let DAYS_IN_NOV = 30;
       return Array.isArray(t) ? t : JSON.parse(JSON.stringify(DEFAULT_TIMELINE));
     }
 
-    // Show/hide checklist inside the Config panel
-    function renderCfgDisciplines() {
-      const panel = document.getElementById('cfgPanel');
-      if (!panel) return;
-      let box = document.getElementById('cfgDisc');
-      if (!box) {
-        box = document.createElement('details');
-        box.id = 'cfgDisc';
-        box.className = 'rounded-lg bg-[#1e293b] text-xs font-bold text-slate-200';
-        box.innerHTML = '<summary class="cursor-pointer px-3 py-1.5">👁️ Show / hide disciplines</summary><div class="max-h-48 overflow-y-auto px-3 pb-2"></div>';
-        panel.firstElementChild.appendChild(box);
-        box.lastElementChild.addEventListener('change', e => { toggleHabit(e.target.dataset.id); e.target.blur(); });
-      }
-      box.lastElementChild.innerHTML = appData.habits.map(h => `
-        <label class="flex items-center gap-2 py-1 cursor-pointer">
-          <input type="checkbox" data-id="${esc(h.id)}" ${h.off ? '' : 'checked'}>
-          <span style="color:${esc(h.color)}">${esc(h.label)}</span>
-        </label>`).join('');
-    }
-
     function renderDisciplines() {
-      renderCfgDisciplines();
       const g = document.getElementById('disciplinesGrid');
       if (!g) return;
       const notes = appData.notes || {};
       g.innerHTML = appData.habits.map((h, i) => {
-        if (h.off) return '';
         const d = getDiscipline(h), c = esc(h.color), nk = noteKey(h.id);
+        if (d.hidden) return '';
         return `
         <div class="bg-[#111827] rounded-2xl p-4 shadow-xl border border-slate-800 flex flex-col justify-between" style="border-top:4px solid ${c}">
           <div>
@@ -348,6 +327,7 @@ let DAYS_IN_NOV = 30;
             <summary class="cursor-pointer px-3 py-2 text-xs font-bold flex items-center gap-2" style="color:${esc(h.color)}">
               <span class="inline-block w-2.5 h-2.5 rounded-full" style="background:${esc(h.color)}"></span>${esc(h.label)}
               <span class="text-slate-500 font-normal truncate">· Discipline ${String(i + 1).padStart(2, '0')}</span>
+              <label class="ml-auto flex items-center gap-1 text-slate-300 cursor-pointer"><input type="checkbox" data-show="${esc(h.id)}" ${d.hidden ? '' : 'checked'}> Show card</label>
             </summary>
             <div class="p-3 space-y-2">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -405,6 +385,7 @@ let DAYS_IN_NOV = 30;
           const d = discWork[el.dataset.d];
           d[el.dataset.f] = el.dataset.f === 'bullets' ? el.value.split('\n') : el.value;
         }));
+        modal.querySelectorAll('[data-show]').forEach(el => el.addEventListener('change', () => { discWork[el.dataset.show].hidden = !el.checked; }));
         modal.querySelectorAll('[data-t]').forEach(el => el.addEventListener('input', () => { tlWork[+el.dataset.t][el.dataset.f] = el.value; }));
         modal.querySelectorAll('[data-dreset]').forEach(b => b.onclick = () => {
           const h = appData.habits.find(x => x.id === b.dataset.dreset);
@@ -428,7 +409,8 @@ let DAYS_IN_NOV = 30;
               title: (d.title || '').trim() || h.label,
               target: (d.target || '').trim(),
               bullets: (d.bullets || []).map(s => s.trim()).filter(Boolean),
-              placeholder: (d.placeholder || '').trim()
+              placeholder: (d.placeholder || '').trim(),
+              hidden: !!d.hidden
             };
           });
           appData.settings.disciplines = disc;
@@ -1273,20 +1255,8 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* UPDATE_SITE_V1: discipline show/hide and jump to today */
-function activeHabits() { return appData.habits.filter(h => !h.off); }
-
-function toggleHabit(id) {
-  const habit = appData.habits.find(h => h.id === id);
-  if (!habit) return;
-  if (!habit.off && activeHabits().length === 1) { showToast('Keep at least one discipline visible', '⚠️'); renderCfgDisciplines(); return; }
-  habit.off = !habit.off;
-  saveState();
-  renderHead();
-  renderTable();
-  renderDisciplines();
-  updateStats();
-}
+/* UPDATE_SITE_V1: jump to today */
+function activeHabits() { return appData.habits; }
 
 window.addEventListener('DOMContentLoaded', () => setTimeout(() => {
   const box = document.querySelector('.tracker-scroll');

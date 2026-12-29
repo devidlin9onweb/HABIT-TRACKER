@@ -96,7 +96,7 @@
       });
     });
 
-    requestAnimationFrame(render);
+    if (!(matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4)) requestAnimationFrame(render);
   }
 
   render();
@@ -116,7 +116,7 @@
   });
   if (!gl) return;
 
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4);
 
   let W, H, dpr;
   function resize() {
@@ -358,7 +358,7 @@
   });
 
   function frame(t) {
-    if (reduce) return;
+    
     if (window.innerWidth < 768 && t - (frame.last || 0) < 33) {
       requestAnimationFrame(frame);
       return;
@@ -373,7 +373,7 @@
     gl.uniform2f(uMouse, smx, smy);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    requestAnimationFrame(frame);
+    if (!reduce) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 })();
@@ -385,7 +385,7 @@
   if (typeof gsap === 'undefined') return;
   if (typeof ScrollTrigger !== 'undefined') gsap.registerPlugin(ScrollTrigger);
 
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4);
 
   // ---- 1. Metric cards: staggered entrance ----
   const metricCards = document.querySelectorAll('#metricsGrid .rounded-2xl');

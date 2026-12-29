@@ -2,7 +2,7 @@
   // drifting space particles with a little depth and twinkle
   const canvas = document.getElementById('space'),
     g = canvas.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4);
   const colors = ['#ffffff', '#ffffff', '#93c5fd', '#c4b5fd', '#f0abfc'];
   let w,
     h,

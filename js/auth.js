@@ -73,79 +73,212 @@ function applyRemote(data) {
   }
 }
 
-async function cloudPushNow() {
-  if (!user || !ready || !hasData()) return false;
-  clearTimeout(pushTimer);
-  setStatus('Saving…');
-  const sent = appData.updatedAt;
-  const { error } = await sb
-    .from('user_tracker')
-    .upsert({ user_id: user.id, data: persistable(), updated_at: new Date().toISOString() });
-  if (error) {
-    console.error('Save failed', error);
-    setStatus('Not saved online yet');
-    return false;
+const BASE_KEY = 'tracker_base'; // last copy this device and the account agreed on
+const BACKUP_KEY = 'tracker_backup'; // copy that was replaced most recently
+let later = false; // "Decide later" was chosen; stay paused until reload
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const byId = (v) => Array.isArray(v) && v.every((x) => isObj(x) && x.id);
+const copy = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+const sameData = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every((x) => x in b && sameData(a[x], b[x]));
+};
+
+// three-way merge: whichever side changed wins; if both did, this device wins
+function merge(base, local, remote) {
+  if (sameData(local, remote) || sameData(remote, base)) return copy(local);
+  if (sameData(local, base)) return copy(remote);
+  if (byId(local) && byId(remote)) {
+    const map = (a) => Object.fromEntries((byId(a) ? a : []).map((x) => [x.id, x]));
+    const m = merge(map(base), map(local), map(remote));
+    const ids = new Set([...local, ...remote].map((x) => x.id));
+    return [...ids].filter((id) => m[id]).map((id) => m[id]);
   }
-  if (appData.updatedAt === sent) store.del(DIRTY_KEY);
-  setStatus('Saved');
-  return true;
+  if (isObj(local) && isObj(remote)) {
+    const out = {};
+    for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+      if (k === '__proto__') continue;
+      const v = merge(isObj(base) ? base[k] : undefined, local[k], remote[k]);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  // an untouched blank never overrides a real value
+  if (base === undefined && (local === false || local === '' || local === undefined)) return copy(remote);
+  return copy(local);
 }
+
+const validData = (d) =>
+  isObj(d) &&
+  (d.months === undefined || isObj(d.months)) &&
+  (d.habits === undefined || (byId(d.habits) && d.habits.every((h) => /^[\w-]+$/.test(h.id))));
+
+function readJSON(key) {
+  try {
+    return JSON.parse(store.get(key));
+  } catch (e) {
+    return null;
+  }
+}
+
+// throws if the backup cannot be written, so nothing is replaced without one
+function backup(data) {
+  localStorage.setItem(BACKUP_KEY, JSON.stringify({ user: user.id, at: Date.now(), data }));
+}
+
+function chooseCopy(localTime, remoteTime) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.style.cssText = 'max-width:22rem;padding:1.25rem;border-radius:1rem;background:#111827;color:#e2e8f0;border:1px solid #334155';
+    const when = (t) => (t ? new Date(t).toLocaleString() : 'unknown');
+    d.innerHTML = '<h3 style="font-weight:800">Which data do you want to keep?</h3><p></p>';
+    d.querySelector('p').textContent = `Account updated: ${when(remoteTime)}. This device updated: ${when(localTime)}.`;
+    let armed = '';
+    const done = (v) => {
+      d.close();
+      d.remove();
+      resolve(v);
+    };
+    [['account', 'Use account data'], ['device', "Upload this device's data"], ['later', 'Decide later']].forEach(([v, label]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'display:block;width:100%;margin-top:.6rem;padding:.6rem;border-radius:.6rem;background:#4f46e5;color:#fff;font-weight:700';
+      b.onclick = () => {
+        if (v === 'later' || armed === v) return done(v);
+        armed = v;
+        b.textContent = 'Tap again to replace the other copy';
+      };
+      d.appendChild(b);
+    });
+    d.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      done('later');
+    });
+    document.body.appendChild(d);
+    d.showModal();
+  });
+}
+
+async function syncOnce() {
+  const { data: row, error } = await sb
+    .from('user_tracker')
+    .select('data, updated_at')
+    .eq('user_id', user.id)
+    .maybeSingle();
+  if (error) throw error;
+  const remote = row && row.data;
+  if (remote && !validData(remote)) throw new Error('Account data is not valid');
+
+  const owner = store.get(OWNER_KEY);
+  const mine = copy(persistable());
+  let base = readJSON(BASE_KEY);
+  let next = mine;
+
+  if (owner && owner !== user.id) {
+    // never mix in another person's data
+    next = remote || freshData();
+  } else if (!owner && remote && mine.updatedAt) {
+    const choice = await chooseCopy(mine.updatedAt, remote.updatedAt);
+    if (choice === 'later') {
+      later = true;
+      return 'later';
+    }
+    backup(choice === 'account' ? mine : remote);
+    next = choice === 'account' ? remote : mine;
+  } else if (remote) {
+    if (base) next = merge(base, mine, remote);
+    else {
+      // first sync after this update: keep both, newer copy wins clashes
+      backup((remote.updatedAt || 0) > (mine.updatedAt || 0) ? mine : remote);
+      next = (remote.updatedAt || 0) > (mine.updatedAt || 0) ? merge(undefined, remote, mine) : merge(undefined, mine, remote);
+    }
+    next.updatedAt = Math.max(mine.updatedAt || 0, remote.updatedAt || 0);
+  }
+
+  if (!remote || !sameData(next, remote)) {
+    const values = { user_id: user.id, data: next, updated_at: new Date().toISOString() };
+    // the update only succeeds if nobody else saved since we read the row
+    const res = row
+      ? await sb.from('user_tracker').update(values).eq('user_id', user.id).eq('updated_at', row.updated_at).select('user_id')
+      : await sb.from('user_tracker').insert(values).select('user_id');
+    if ((res.error && res.error.code === '23505') || (!res.error && !res.data.length)) return 'retry';
+    if (res.error) throw res.error;
+  }
+
+  store.set(OWNER_KEY, user.id);
+  store.set(BASE_KEY, JSON.stringify(next));
+  ready = true;
+  // keep anything typed while we were waiting for the server
+  const now = copy(persistable());
+  const merged = owner && owner !== user.id ? next : merge(mine, now, next);
+  if (!sameData(merged, now)) applyRemote(merged);
+  if (sameData(merged, next)) store.del(DIRTY_KEY);
+  else cloudPush();
+  return 'ok';
+}
+
+async function reconcile() {
+  if (!user || !hasData() || later) return false;
+  if (syncing) return false;
+  syncing = true;
+  clearTimeout(pushTimer);
+  try {
+    setStatus('Syncing…');
+    let result = 'retry';
+    for (let i = 0; i < 3 && result === 'retry'; i++) result = await syncOnce();
+    setStatus(result === 'ok' ? 'Saved' : 'Sync paused – saved on this device');
+    return result === 'ok';
+  } catch (e) {
+    console.error('Sync failed', e);
+    setStatus('Offline – saved on this device');
+    return false;
+  } finally {
+    syncing = false;
+  }
+}
+
+const cloudPushNow = () => (ready ? reconcile() : Promise.resolve(false));
 
 // called by saveState()
 function cloudPush() {
   if (applyingRemote) return;
   store.set(DIRTY_KEY, '1');
+  paintDot();
   if (!user || !ready) return;
   clearTimeout(pushTimer);
-  pushTimer = setTimeout(cloudPushNow, 800);
+  pushTimer = setTimeout(() => (syncing ? cloudPush() : cloudPushNow()), 800);
 }
 
-async function reconcile() {
-  if (!user || !hasData() || syncing) return;
+async function restoreBackup() {
+  const b = readJSON(BACKUP_KEY);
+  if (!b || !user || b.user !== user.id || !validData(b.data)) return 'No usable backup';
+  if (syncing) return 'Sync in progress, try again in a moment';
+  if (!confirm(`Replace current data with the backup from ${new Date(b.at).toLocaleString()}?`)) return '';
+
   syncing = true;
+  clearTimeout(pushTimer);
   try {
-    setStatus('Syncing…');
-    const { data: row, error } = await sb
+    const data = { ...b.data, updatedAt: Date.now() };
+    const { data: rows, error } = await sb
       .from('user_tracker')
-      .select('data')
+      .update({ data, updated_at: new Date().toISOString() })
       .eq('user_id', user.id)
-      .maybeSingle();
-    if (error) throw error;
+      .select('user_id');
+    if (error || !rows.length) return 'Restore failed, nothing was changed';
 
-    const owner = store.get(OWNER_KEY);
-    const remote = row && row.data;
-    const localTime = appData.updatedAt || 0;
-    const remoteTime = (remote && remote.updatedAt) || 0;
-    let upload = false;
-
-    if (owner && owner !== user.id) {
-      // never mix in another person's data
-      applyRemote(remote || freshData());
-    } else if (!owner && remote && localTime) {
-      const useAccount = confirm(
-        'Your account already has saved data.\n\nOK = load it on this device\nCancel = replace it with the data on this device',
-      );
-      if (useAccount) applyRemote(remote);
-      else upload = true;
-    } else if (remote && remoteTime > localTime) {
-      applyRemote(remote);
-    } else if (!remote || localTime > remoteTime) {
-      upload = true;
-    }
-
-    store.set(OWNER_KEY, user.id);
-    ready = true;
-    if (upload) {
-      if (!appData.updatedAt) appData.updatedAt = Date.now();
-      store.set(STORAGE_KEY, JSON.stringify(persistable()));
-      await cloudPushNow();
-    } else {
-      store.del(DIRTY_KEY);
-      setStatus('Saved');
-    }
+    backup(copy(persistable())); // lets you undo the restore
+    store.set(STORAGE_KEY, JSON.stringify(data));
+    store.set(BASE_KEY, JSON.stringify(data));
+    store.del(DIRTY_KEY);
+    location.reload();
+    return 'Backup restored';
   } catch (e) {
-    console.error('Sync failed', e);
-    setStatus('Offline – saved on this device');
+    console.error('Restore failed', e);
+    return 'Restore failed';
   } finally {
     syncing = false;
   }
@@ -163,7 +296,7 @@ async function signOut() {
   clearTimeout(pushTimer);
   ready = false;
   await sb.auth.signOut({ scope: 'local' });
-  [DATA_KEY, OWNER_KEY, DIRTY_KEY].forEach(store.del);
+  [DATA_KEY, OWNER_KEY, DIRTY_KEY, BASE_KEY, BACKUP_KEY].forEach(store.del);
   location.reload();
 }
 
@@ -173,8 +306,20 @@ function nickname() {
   return (user.user_metadata && user.user_metadata.nickname) || user.email || '';
 }
 
+function paintDot() {
+  const ok = !!user && status === 'Saved' && navigator.onLine && !store.get(DIRTY_KEY);
+  document.querySelectorAll('.acct-btn').forEach((b) => {
+    b.dataset.sync = ok ? 'ok' : 'off';
+    b.title = `${user ? nickname() : 'Not signed in'} – ${ok ? 'synced' : 'not synced'}`;
+    b.setAttribute('aria-label', b.title);
+  });
+}
+window.addEventListener('offline', paintDot);
+window.addEventListener('online', paintDot);
+
 function setStatus(text) {
   status = text;
+  paintDot();
   const el = document.getElementById('authStatus');
   if (el) el.textContent = text;
 }
@@ -207,6 +352,7 @@ function paintAvatar() {
     b.title = user ? nickname() : 'Sign in';
     b.setAttribute('aria-label', b.title);
   });
+  paintDot();
 }
 
 function addAvatar() {
@@ -216,7 +362,10 @@ function addAvatar() {
       background: #4f46e5; color: #fff; font-weight: 800; cursor: pointer; }
     .acct-mobile { display: none; position: fixed; right: .75rem; z-index: 45;
       top: calc(.55rem + env(safe-area-inset-top, 0px)); }
-    .acct-desktop { margin-left: .25rem; }
+    .acct-desktop { margin-left: .25rem; position: relative; }
+    .acct-btn::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: .65rem; height: .65rem;
+      border-radius: 50%; border: 2px solid #020617; background: #ef4444; }
+    .acct-btn[data-sync='ok']::after { background: #22c55e; }
     @media (max-width: 767px) { .acct-mobile { display: block; } .acct-desktop { display: none; } }
     @media print { .acct-btn { display: none !important; } }
     #authModal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center;
@@ -286,6 +435,15 @@ function openAuth(mode, note = '') {
     // textContent, so a nickname can never run as HTML
     modal.querySelector('#authWho').textContent = `${nickname()} (${user.email})`;
     setStatus(status);
+    if (hasData() && readJSON(BACKUP_KEY)) {
+      const r = document.createElement('button');
+      r.type = 'button';
+      r.textContent = 'Restore last backup';
+      r.onclick = async () => {
+        modal.querySelector('#authMsg').textContent = await restoreBackup();
+      };
+      modal.querySelector('form').insertBefore(r, modal.querySelector('[type=submit]'));
+    }
   }
 
   modal.addEventListener('click', (e) => {

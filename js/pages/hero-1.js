@@ -303,7 +303,7 @@
     orbit(word, 0x38bdf8, 2.75, -0.28, (i / 7) * Math.PI * 2, -0.45, -0.3);
   });
 
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4);
   let drag = null,
     moved = 0,
     vx = 0,

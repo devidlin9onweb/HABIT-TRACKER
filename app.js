@@ -1,5 +1,4 @@
-
-    let DAYS_IN_NOV = 30;
+let DAYS_IN_NOV = 30;
     const DISCIPLINE_KEYS = ['table', 'square', 'cube', 'fraction', 'reading', 'hons', 'pw', 'chant'];
     const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -262,20 +261,41 @@
       return Array.isArray(t) ? t : JSON.parse(JSON.stringify(DEFAULT_TIMELINE));
     }
 
+    // Show/hide checklist inside the Config panel
+    function renderCfgDisciplines() {
+      const panel = document.getElementById('cfgPanel');
+      if (!panel) return;
+      let box = document.getElementById('cfgDisc');
+      if (!box) {
+        box = document.createElement('details');
+        box.id = 'cfgDisc';
+        box.className = 'rounded-lg bg-[#1e293b] text-xs font-bold text-slate-200';
+        box.innerHTML = '<summary class="cursor-pointer px-3 py-1.5">👁️ Show / hide disciplines</summary><div class="max-h-48 overflow-y-auto px-3 pb-2"></div>';
+        panel.firstElementChild.appendChild(box);
+        box.lastElementChild.addEventListener('change', e => { toggleHabit(e.target.dataset.id); e.target.blur(); });
+      }
+      box.lastElementChild.innerHTML = appData.habits.map(h => `
+        <label class="flex items-center gap-2 py-1 cursor-pointer">
+          <input type="checkbox" data-id="${esc(h.id)}" ${h.off ? '' : 'checked'}>
+          <span style="color:${esc(h.color)}">${esc(h.label)}</span>
+        </label>`).join('');
+    }
+
     function renderDisciplines() {
+      renderCfgDisciplines();
       const g = document.getElementById('disciplinesGrid');
       if (!g) return;
       const notes = appData.notes || {};
       g.innerHTML = appData.habits.map((h, i) => {
+        if (h.off) return '';
         const d = getDiscipline(h), c = esc(h.color), nk = noteKey(h.id);
         return `
-        <div class="bg-[#111827] rounded-2xl p-4 shadow-xl border border-slate-800 flex flex-col justify-between ${h.off ? 'opacity-50' : ''}" style="border-top:4px solid ${c}">
+        <div class="bg-[#111827] rounded-2xl p-4 shadow-xl border border-slate-800 flex flex-col justify-between" style="border-top:4px solid ${c}">
           <div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-black uppercase tracking-wider" style="color:${c}">Discipline ${String(i + 1).padStart(2, '0')}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border" style="color:${c};background:color-mix(in srgb, ${c} 16%, #0f172a);border-color:color-mix(in srgb, ${c} 45%, transparent)">${esc(d.badge)}</span>
             </div>
-            <button type="button" onclick="toggleHabit('${esc(h.id)}')" aria-pressed="${!h.off}" class="mt-2 px-3 py-1 rounded-full text-[11px] font-black ${h.off ? 'bg-slate-800 text-slate-400' : 'bg-emerald-600 text-white'}">${h.off ? 'OFF' : 'ON'}</button>
             <h4 class="font-extrabold text-white mt-1">${esc(d.title)}</h4>
             <div class="text-[11px] font-bold mt-0.5 mb-2" style="color:${c}">${esc(d.target)}</div>
             <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">${d.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
@@ -1253,13 +1273,13 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-/* UPDATE_SITE_V1: discipline switches and jump to today */
+/* UPDATE_SITE_V1: discipline show/hide and jump to today */
 function activeHabits() { return appData.habits.filter(h => !h.off); }
 
 function toggleHabit(id) {
   const habit = appData.habits.find(h => h.id === id);
   if (!habit) return;
-  if (!habit.off && activeHabits().length === 1) { showToast('Keep at least one discipline on', '⚠️'); return; }
+  if (!habit.off && activeHabits().length === 1) { showToast('Keep at least one discipline visible', '⚠️'); renderCfgDisciplines(); return; }
   habit.off = !habit.off;
   saveState();
   renderHead();
